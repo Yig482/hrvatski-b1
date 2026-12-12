@@ -359,16 +359,204 @@ window.LESSONS = [
     { type: "write", q: "Tomorrow I won't work.", accept: ["sutra neću raditi", "neću raditi sutra"] },
     { type: "text", q: "Describe your day from morning to evening in 5+ sentences.", model: "Budim se u šest. Idem u teretanu. Poslije se tuširam i pijem kavu. Popodne imam predavanja. Navečer se odmaram.", check: ["se in second place", "times (u sedam)", "-u going to / -i being at"] }
   ]
+},
+{
+  id: 11, level: "A2", title: "Nemam vremena", en: "Genitive: none, a lot of, without",
+  goal: "Say what you don't have, how much of something, and \"without\".",
+  text: [
+    { hr: "Danas nemam vremena. Imam puno posla.", en: "Today I don't have time. I have a lot of work." },
+    { hr: "U hladnjaku nema mlijeka, nema kruha i nema vode.", en: "There's no milk, no bread and no water in the fridge." },
+    { hr: "Idem u dućan. Kupit ću litru mlijeka i malo kruha.", en: "I'm going to the shop. I'll buy a litre of milk and a bit of bread." },
+    { hr: "Poslije idem kod prijateljice na kavu.", en: "Afterwards I'm going to my friend's place for coffee." },
+    { hr: "Kavu bez šećera, molim. Ja sam iz Bugarske, a ona je iz Hrvatske.", en: "Coffee without sugar, please. I'm from Bulgaria, and she's from Croatia." }
+  ],
+  vocab: [
+    ["nemam vremena", "I don't have time"], ["nema + …", "there is no …"], ["puno / malo", "a lot of / a little"],
+    ["bez", "without"], ["kod", "at someone's place"], ["iz", "from"], ["hladnjak", "fridge"],
+    ["šećer → bez šećera", "sugar → without sugar"], ["mlijeko → mlijeka", "milk"], ["voda → vode", "water"],
+    ["posao → posla", "work, job"], ["litra", "litre"], ["čaša", "glass"]
+  ],
+  grammar: `<p>The <b>genitive</b> answers "of what?". You already know it from <i>iz Zagreba, iz Sofije</i>.</p>
+<p>feminine -a → <b>-e</b>: voda → vod<b>e</b>, kava → kav<b>e</b>, Ana → An<b>e</b></p>
+<p>masculine & neuter → <b>-a</b>: kruh → kruh<b>a</b>, mlijeko → mlijek<b>a</b>, šećer → šećer<b>a</b></p>
+<p>Used after: <b>nema</b> (there's no), <b>puno / malo</b>, <b>bez</b>, <b>kod</b>, <b>iz</b>, and amounts: čaša vod<b>e</b>, litra mlijek<b>a</b>.</p>
+<p>Fixed phrase: <b>Nemam vremena.</b></p>`,
+  quiz: [
+    { type: "mc", q: "\"There's no water.\"", options: ["Nema vode.", "Nema voda.", "Nema vodu.", "Nema vodi."], a: 0 },
+    { type: "mc", q: "\"coffee without sugar\"", options: ["kava bez šećera", "kava bez šećer", "kava bez šećeru", "kava bez šećerom"], a: 0 },
+    { type: "mc", q: "\"a lot of work\"", options: ["puno posla", "puno posao", "puno poslu", "puno posli"], a: 0 },
+    { type: "mc", q: "\"I'm going to Ana's.\"", options: ["Idem kod Ane.", "Idem kod Ana.", "Idem kod Anu.", "Idem kod Ani."], a: 0 },
+    { type: "mc", q: "\"a glass of water\"", options: ["čaša vode", "čaša voda", "čaša vodu", "čaša vodi"], a: 0 },
+    { type: "gap", q: "Nemam ___. (I don't have time.)", accept: ["vremena"] },
+    { type: "gap", q: "U hladnjaku nema ___ (mlijeko).", accept: ["mlijeka"] },
+    { type: "gap", q: "Čaj bez ___ (šećer), molim.", accept: ["šećera"] },
+    { type: "gap", q: "Ja sam iz ___ (Bugarska).", accept: ["bugarske"] },
+    { type: "gap", q: "Imam malo ___ (kava).", accept: ["kave"] },
+    { type: "write", q: "I don't have time.", accept: ["nemam vremena", "ja nemam vremena"] },
+    { type: "write", q: "There is no bread.", accept: ["nema kruha"] },
+    { type: "write", q: "A glass of water, please.", accept: ["čašu vode molim", "čaša vode molim", "molim čašu vode"] },
+    { type: "text", q: "Write what's missing in your fridge (3 things with nema) and what you'll buy.", model: "U hladnjaku nema mlijeka, nema jaja i nema vode. Kupit ću litru mlijeka i vodu.", check: ["nema + -e / -a", "3 missing things", "Kupit ću + -u for feminine"] }
+  ]
+},
+{
+  id: 12, level: "A2", title: "Moja obitelj", en: "Family, my / your / his",
+  goal: "Talk about your family with possessives, ages and names.",
+  text: [
+    { hr: "Ja sam Ana. Ovo je moja obitelj.", en: "I'm Ana. This is my family." },
+    { hr: "Moja mama je učiteljica, a moj tata radi u banci.", en: "My mom is a teacher, and my dad works in a bank." },
+    { hr: "Imam brata i sestru. Moj brat se zove Luka i ima petnaest godina.", en: "I have a brother and a sister. My brother is called Luka and he's fifteen." },
+    { hr: "Moja sestra živi u Splitu. Njezin dečko je iz Rijeke.", en: "My sister lives in Split. Her boyfriend is from Rijeka." },
+    { hr: "Naša baka živi s nama. A tvoja obitelj? Kako se zove tvoja mama?", en: "Our grandma lives with us. And your family? What's your mom's name?" }
+  ],
+  vocab: [
+    ["obitelj", "family"], ["mama / tata", "mom / dad"], ["brat / sestra", "brother / sister"],
+    ["baka / djed", "grandma / grandpa"], ["dečko / cura", "boyfriend / girlfriend"], ["učiteljica", "teacher (f)"],
+    ["banka → u banci", "bank → in a bank"], ["Kako se zove…?", "What's … called?"], ["Imam … godina", "I'm … years old"],
+    ["Koliko imaš godina?", "How old are you?"]
+  ],
+  grammar: `<table><tr><th></th><th>m</th><th>f</th></tr>
+<tr><td>my</td><td>moj</td><td>moja</td></tr><tr><td>your (ti)</td><td>tvoj</td><td>tvoja</td></tr>
+<tr><td>his</td><td>njegov</td><td>njegova</td></tr><tr><td>her</td><td>njezin</td><td>njezina</td></tr>
+<tr><td>our</td><td>naš</td><td>naša</td></tr><tr><td>your (vi)</td><td>vaš</td><td>vaša</td></tr>
+<tr><td>their</td><td>njihov</td><td>njihova</td></tr></table>
+<p>The ending matches the <b>thing owned</b>: moj<b>a</b> sestra, moj brat.</p>
+<p>Age uses <b>imati</b>: Imam dvadeset godina (like Bulgarian "имам 20 години").</p>
+<p>New: a <b>person</b> (masculine) as the object takes <b>-a</b>: Imam brat<b>a</b>. Vidim Mark<b>a</b>.</p>`,
+  quiz: [
+    { type: "mc", q: "\"my sister\"", options: ["moja sestra", "moj sestra", "moje sestra", "mojo sestra"], a: 0 },
+    { type: "mc", q: "\"your (ti) brother\"", options: ["tvoj brat", "tvoja brat", "tvoje brat", "tvojeg brat"], a: 0 },
+    { type: "mc", q: "\"I have a brother.\"", options: ["Imam brata.", "Imam brat.", "Imam bratu.", "Imam brate."], a: 0, why: "A male person as the object takes -a." },
+    { type: "mc", q: "\"She's twenty.\"", options: ["Ona ima dvadeset godina.", "Ona je dvadeset godina.", "Ona ima dvadeset godine.", "Ona je dvadeset godine."], a: 0 },
+    { type: "mc", q: "\"What's your mom's name?\"", options: ["Kako se zove tvoja mama?", "Kako je ime tvoja mama?", "Što se zove tvoja mama?", "Kako se zoveš mama?"], a: 0 },
+    { type: "gap", q: "___ baka živi s nama. (our)", accept: ["naša"] },
+    { type: "gap", q: "___ sestra živi u Splitu. (his)", accept: ["njegova"] },
+    { type: "gap", q: "Kako se ___? (What's your name? ti)", accept: ["zoveš"] },
+    { type: "gap", q: "Imam ___ (sestra).", accept: ["sestru"] },
+    { type: "gap", q: "Moj tata radi u ___ (banka).", accept: ["banci"] },
+    { type: "write", q: "My mom is a teacher.", accept: ["moja mama je učiteljica"] },
+    { type: "write", q: "I have a sister.", accept: ["imam sestru", "ja imam sestru"] },
+    { type: "write", q: "How old are you? (ti)", accept: ["koliko imaš godina", "koliko ti je godina"] },
+    { type: "text", q: "Describe your family in 4 sentences: who they are, where they live, how old.", model: "Imam mamu, tatu i sestru. Moja sestra živi u Sofiji. Ona ima … godina. Moja mama ima firmu.", check: ["moj / moja matching the person", "ima … godina", "u + -i for cities (u Sofiji)"] }
+  ]
+},
+{
+  id: 13, level: "A2", title: "Na tržnici", en: "Shopping, plurals, 2 vs 5",
+  goal: "Buy things in numbers: dvije jabuke, pet jabuka.",
+  text: [
+    { hr: "Na tržnici. Ana kupuje voće i povrće.", en: "At the market. Ana is buying fruit and vegetables." },
+    { hr: "Prodavačica: Izvolite, što trebate?", en: "Seller: Hello, what do you need?" },
+    { hr: "Ana: Trebam dvije banane i pet jabuka. Imate li jagode?", en: "Ana: I need two bananas and five apples. Do you have strawberries?" },
+    { hr: "Prodavačica: Danas nemamo jagoda, ali imamo naranče.", en: "Seller: Today we have no strawberries, but we have oranges." },
+    { hr: "Ana: Dobro, uzet ću tri naranče i dva kruha. Koliko košta sve?", en: "Ana: OK, I'll take three oranges and two loaves of bread. How much is everything?" },
+    { hr: "Prodavačica: Osam eura. Hvala i doviđenja!", en: "Seller: Eight euros. Thanks and goodbye!" }
+  ],
+  vocab: [
+    ["tržnica", "market (like Dolac)"], ["voće / povrće", "fruit / vegetables"], ["trebam", "I need"],
+    ["jabuka", "apple"], ["banana", "banana"], ["jagoda", "strawberry"], ["naranča", "orange"],
+    ["rajčica", "tomato"], ["krumpir", "potato"], ["dva / dvije", "two (m / f)"], ["sve", "everything"], ["ali", "but"]
+  ],
+  grammar: `<p><b>Plural:</b> feminine -a → <b>-e</b> (jabuke, banane) · masculine → <b>-i</b> (studenti, prijatelji)</p>
+<p><b>With numbers:</b></p>
+<table><tr><th></th><th>feminine</th><th>masculine</th></tr>
+<tr><td>2, 3, 4</td><td><b>dvije</b> jabuk<b>e</b></td><td><b>dva</b> kruh<b>a</b></td></tr>
+<tr><td>5 and up</td><td>pet jabuk<b>a</b></td><td>pet kruhova</td></tr></table>
+<p>"Two" changes: <b>dva</b> for masculine, <b>dvije</b> for feminine.</p>`,
+  quiz: [
+    { type: "mc", q: "\"two apples\"", options: ["dvije jabuke", "dva jabuke", "dvije jabuka", "dva jabuka"], a: 0 },
+    { type: "mc", q: "\"five apples\"", options: ["pet jabuka", "pet jabuke", "pet jabuku", "pet jabuki"], a: 0 },
+    { type: "mc", q: "\"two loaves of bread\"", options: ["dva kruha", "dvije kruha", "dva kruh", "dva kruhe"], a: 0 },
+    { type: "mc", q: "Plural of \"student\"", options: ["studenti", "studente", "studentovi", "studenta"], a: 0 },
+    { type: "mc", q: "\"Trebam\" means…", options: ["I need", "I want", "I take", "I have"], a: 0 },
+    { type: "gap", q: "Imam dvije ___ (banana).", accept: ["banane"] },
+    { type: "gap", q: "Trebam pet ___ (banana).", accept: ["banana"] },
+    { type: "gap", q: "Danas nemamo ___ (jagode).", accept: ["jagoda"] },
+    { type: "gap", q: "Tri ___ (knjiga).", accept: ["knjige"] },
+    { type: "gap", q: "___ kave, molim. (two)", accept: ["dvije"] },
+    { type: "write", q: "I need two apples.", accept: ["trebam dvije jabuke", "ja trebam dvije jabuke"] },
+    { type: "write", q: "How much is everything?", accept: ["koliko košta sve", "koliko sve košta"] },
+    { type: "write", q: "Five bananas, please.", accept: ["pet banana molim", "molim pet banana"] },
+    { type: "text", q: "You're at Dolac. Buy 3 different things in different amounts and ask the total.", model: "Dobar dan! Trebam dvije jabuke, pet banana i dva kruha. Koliko košta sve? Hvala!", check: ["dvije + -e / dva + -a", "pet + -a", "Koliko košta sve?"] }
+  ]
+},
+{
+  id: 14, level: "A2", title: "Vidim ga", en: "Him, her, them: short pronouns",
+  goal: "Replace people and things with me, te, ga, je, nas, vas, ih.",
+  text: [
+    { hr: "Ana: Vidiš li Marka? Ivan: Da, vidim ga. On je u kafiću.", en: "Ana: Do you see Marko? Ivan: Yes, I see him. He's in the café." },
+    { hr: "Ana: Zoveš li mamu često? Ivan: Zovem je svaki dan.", en: "Ana: Do you call your mom often? Ivan: I call her every day." },
+    { hr: "Ana: A tvoji prijatelji? Ivan: Vidim ih vikendom.", en: "Ana: And your friends? Ivan: I see them at weekends." },
+    { hr: "Ana: Čuješ li me? Ivan: Ne čujem te dobro, ponovi!", en: "Ana: Can you hear me? Ivan: I can't hear you well, say it again!" },
+    { hr: "Ana: Čekam vas ispred faksa u pet.", en: "Ana: I'm waiting for you (all) in front of the uni at five." }
+  ],
+  vocab: [
+    ["vidjeti / vidim", "to see / I see"], ["čuti / čujem", "to hear / I hear"], ["čekati", "to wait for"],
+    ["zvati / zovem", "to call"], ["poznavati / poznajem", "to know (a person)"], ["često", "often"],
+    ["svaki dan", "every day"], ["vikendom", "at weekends"], ["ispred", "in front of"], ["ponovi!", "repeat!"]
+  ],
+  grammar: `<table><tr><th>me</th><th>you</th><th>him / it</th><th>her / it</th><th>us</th><th>you (pl)</th><th>them</th></tr>
+<tr><td>me</td><td>te</td><td>ga</td><td>je</td><td>nas</td><td>vas</td><td>ih</td></tr></table>
+<p>Like Bulgarian ме, те, го, я, ни, ви, ги, and they also take <b>second place</b>:</p>
+<p><b>Vidim ga.</b> · <b>Ja ga vidim.</b> · <b>Ne vidim ga.</b> · never <s>Ga vidim</s>.</p>
+<p>Watch out: <b>je</b> means both "is" and "her".</p>`,
+  quiz: [
+    { type: "mc", q: "\"I see him.\"", options: ["Vidim ga.", "Ga vidim.", "Vidim je.", "Vidim ih."], a: 0 },
+    { type: "mc", q: "\"I call her every day.\"", options: ["Zovem je svaki dan.", "Zovem ga svaki dan.", "Je zovem svaki dan.", "Zovem ih svaki dan."], a: 0 },
+    { type: "mc", q: "\"Can you hear me?\"", options: ["Čuješ li me?", "Čuješ li te?", "Me čuješ li?", "Čuješ li ga?"], a: 0 },
+    { type: "mc", q: "\"I don't see them.\"", options: ["Ne vidim ih.", "Ne vidim ga.", "Ih ne vidim.", "Ne vidim nas."], a: 0 },
+    { type: "mc", q: "\"ih\" means…", options: ["them", "him", "her", "us"], a: 0 },
+    { type: "gap", q: "Čekam ___ ispred faksa. (you, vi)", accept: ["vas"] },
+    { type: "gap", q: "Ne čujem ___ dobro. (you, ti)", accept: ["te"] },
+    { type: "gap", q: "Gdje je knjiga? Ne vidim ___.", accept: ["je"] },
+    { type: "gap", q: "Gdje je Marko? Zovem ___.", accept: ["ga"] },
+    { type: "gap", q: "Oni ___ čekaju. (us)", accept: ["nas"] },
+    { type: "write", q: "I see her.", accept: ["vidim je", "ja je vidim"] },
+    { type: "write", q: "Do you know him? (ti, poznavati → poznaješ)", accept: ["poznaješ li ga"] },
+    { type: "write", q: "We're waiting for you. (ti)", accept: ["čekamo te", "mi te čekamo"] },
+    { type: "text", q: "Write 3 sentences about people you see or call often, using ga / je / ih.", model: "Mamu zovem svaki dan. Zovem je navečer. Prijatelje vidim vikendom, vidim ih u teretani.", check: ["ga / je / ih in second place", "the right pronoun for the person", "3 sentences"] }
+  ]
+},
+{
+  id: 15, level: "A2", title: "S prijateljima", en: "With and by: the instrumental",
+  goal: "Say who you're with and how you travel.",
+  text: [
+    { hr: "Vikendom idem s prijateljima u grad. Idemo tramvajem.", en: "At weekends I go into town with friends. We go by tram." },
+    { hr: "Pijem kavu s Anom, a poslije idem u teretanu s Markom.", en: "I have coffee with Ana, and afterwards I go to the gym with Marko." },
+    { hr: "Navečer razgovaram s mamom telefonom.", en: "In the evening I talk to my mom on the phone." },
+    { hr: "Volim pizzu sa sirom i kavu s mlijekom.", en: "I like pizza with cheese and coffee with milk." },
+    { hr: "Za Božić putujem autobusom u Sofiju.", en: "For Christmas I'm travelling to Sofia by bus." }
+  ],
+  vocab: [
+    ["s / sa", "with (sa before s, z, š, ž)"], ["tramvaj → tramvajem", "tram → by tram"], ["autobus → autobusom", "by bus"],
+    ["auto → autom", "by car"], ["vlak → vlakom", "by train"], ["telefonom", "by phone"], ["sir", "cheese"],
+    ["putovati / putujem", "to travel / I travel"], ["za Božić", "for Christmas"], ["vikendom", "at weekends"]
+  ],
+  grammar: `<p>The <b>instrumental</b> answers "with whom?" and "by what?".</p>
+<p>feminine -a → <b>-om</b>: mama → s mam<b>om</b>, Ana → s An<b>om</b></p>
+<p>masculine & neuter → <b>-om</b>: brat → s brat<b>om</b>, mlijeko → s mlijek<b>om</b></p>
+<p>after a soft consonant (j, lj, nj, č, ć, š, ž, c) → <b>-em</b>: prijatelj → s prijatelj<b>em</b>, tramvaj<b>em</b></p>
+<p>plural → <b>-ima</b>: s prijatelj<b>ima</b></p>
+<p>Transport has <b>no s</b>: Idem autobus<b>om</b>, vlak<b>om</b>, aut<b>om</b>.</p>`,
+  quiz: [
+    { type: "mc", q: "\"with my mom\"", options: ["s mamom", "s mama", "s mamu", "s mami"], a: 0 },
+    { type: "mc", q: "\"by tram\"", options: ["tramvajem", "s tramvajem", "tramvajom", "u tramvaj"], a: 0 },
+    { type: "mc", q: "\"with a friend (m)\"", options: ["s prijateljem", "s prijateljom", "s prijatelj", "s prijatelja"], a: 0 },
+    { type: "mc", q: "\"with friends\"", options: ["s prijateljima", "s prijateljem", "s prijatelji", "s prijateljami"], a: 0 },
+    { type: "mc", q: "\"pizza with cheese\"", options: ["pizza sa sirom", "pizza s sirom", "pizza sa sir", "pizza sa sira"], a: 0, why: "Before s / z / š / ž, s becomes sa." },
+    { type: "gap", q: "Idem u kino s ___ (Ana).", accept: ["anom"] },
+    { type: "gap", q: "Putujem ___ (autobus).", accept: ["autobusom"] },
+    { type: "gap", q: "Kava s ___ (mlijeko).", accept: ["mlijekom"] },
+    { type: "gap", q: "Razgovaram s ___ (brat).", accept: ["bratom"] },
+    { type: "gap", q: "Idemo ___ (vlak) u Split.", accept: ["vlakom"] },
+    { type: "write", q: "I'm going with Marko.", accept: ["idem s markom", "ja idem s markom"] },
+    { type: "write", q: "I drink coffee with milk.", accept: ["pijem kavu s mlijekom"] },
+    { type: "write", q: "We travel by car.", accept: ["putujemo autom", "mi putujemo autom"] },
+    { type: "text", q: "Write about your weekend: who you spend it with and how you get around.", model: "U subotu idem u teretanu s prijateljicom. Poslije pijem kavu s Anom. Idemo tramvajem u grad.", check: ["s + -om / -em", "transport without s", "3+ sentences"] }
+  ]
 }
 ];
 
 // Roadmap: levels not written yet (added as you progress)
 window.ROADMAP = [
-  { id: 11, level: "A2", title: "Nemam vremena", en: "Genitive: not having, a lot of" },
-  { id: 12, level: "A2", title: "Moja obitelj", en: "Family and possessives" },
-  { id: 13, level: "A2", title: "U trgovini", en: "Shopping, plurals" },
-  { id: 14, level: "A2", title: "Vidim ga", en: "Object pronouns" },
-  { id: 15, level: "A2", title: "S prijateljima", en: "Instrumental: with, by" },
   { id: 16, level: "A2", title: "Dajem mami", en: "Dative: to someone" },
   { id: 17, level: "A2", title: "Bolje i najbolje", en: "Comparing things" },
   { id: 18, level: "A2", title: "Moram, mogu, smijem", en: "Modal verbs, imperative" },
