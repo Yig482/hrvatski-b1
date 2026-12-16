@@ -220,13 +220,38 @@
       if (q.type === "mc") { if (sel === null) return; finish(sel === q.a, guessed, sel === q.a ? "" : `Correct: <b>${esc(q.options[q.a])}</b>`); markOpts(sel); return; }
       const val = inp.value.trim(); if (!val) { inp.focus(); return; }
       inp.disabled = true;
-      if (q.type === "text") return selfGrade(guessed, `<p class="muted">Example answer:</p><p class="model">${esc(q.model)}</p><p class="muted">Check yours for:</p><ul>${q.check.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`, "Did yours cover all of this correctly?");
+      const textFallback = () => selfGrade(guessed, `<p class="muted">Example answer:</p><p class="model">${esc(q.model)}</p><p class="muted">Check yours for:</p><ul>${q.check.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`, "Did yours cover all of this correctly?");
+      if (q.type === "text") return aiCheck(val, guessed, textFallback);
       const m = match(q, val);
       if (m === "exact") return finish(true, guessed, "");
       if (m === "dia") return finish(true, guessed, `Almost perfect, watch the letters: <b>${esc(pretty(q.accept[0]))}</b>`);
-      if (q.type === "write") return selfGrade(guessed, `<p class="muted">Expected:</p><p class="model">${esc(pretty(q.accept[0]))}</p>${q.accept.length > 1 ? `<p class="muted small">Also fine: ${q.accept.slice(1).map((a) => esc(pretty(a))).join(" · ")}</p>` : ""}`, "Was yours the same in meaning and grammar?");
+      if (q.type === "write") return aiCheck(val, guessed, () => selfGrade(guessed, `<p class="muted">Expected:</p><p class="model">${esc(pretty(q.accept[0]))}</p>${q.accept.length > 1 ? `<p class="muted small">Also fine: ${q.accept.slice(1).map((a) => esc(pretty(a))).join(" · ")}</p>` : ""}`, "Was yours the same in meaning and grammar?"));
       finish(false, guessed, `Correct: <b>${esc(q.accept[0])}</b>`);
     };
+    async function aiCheck(val, guessed, fallback) {
+      $("#check").hidden = true;
+      $("#fb").innerHTML = `<div class="fb neutral"><p class="verdict">🤖 Checking your answer…</p></div>`;
+      const les = lessonById(+lesNum);
+      try {
+        const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 25000);
+        const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl.signal,
+          body: JSON.stringify({ answer: val, task: q.q, level: les.level, lesson: `${les.title} (${les.en})`,
+            examples: q.type === "text" ? q.model : q.accept.map(pretty).join(" | "), check: (q.check || []).join("; ") }) });
+        clearTimeout(timer);
+        if (!r.ok) throw new Error("check failed " + r.status);
+        const a = await r.json();
+        if (!a.verdict) throw new Error("bad reply");
+        const ok = a.verdict !== "wrong";
+        const fixes = (a.fixes || []).map((f) => `<li><s>${esc(f.wrong)}</s> → <b>${esc(f.right)}</b><br><span class="muted small">${esc(f.why)}</span></li>`).join("");
+        const html = `${a.verdict === "minor" ? "<b>Almost perfect.</b>" : ""}
+          ${a.corrected && a.verdict !== "correct" ? `<p class="muted small">Corrected:</p><p class="model">${esc(a.corrected)}</p>` : ""}
+          ${fixes ? `<ul class="fixes">${fixes}</ul>` : ""}${a.tip ? `<p class="muted small">💡 ${esc(a.tip)}</p>` : ""}`;
+        finish(ok, guessed, html, true, a.corrected || val);
+      } catch (e) {
+        $("#check").hidden = true; fallback();
+        $("#fb").insertAdjacentHTML("afterbegin", `<p class="muted small">AI check isn't available right now, so check it yourself:</p>`);
+      }
+    }
     function markOpts(k) { document.querySelectorAll(".opt").forEach((b) => { b.disabled = true; if (+b.dataset.k === q.a) b.classList.add("ok"); else if (+b.dataset.k === k) b.classList.add("bad"); }); }
     function selfGrade(guessed, html, ask) {
       $("#check").hidden = true;
@@ -234,12 +259,12 @@
       $("#sgY").onclick = () => finish(true, guessed, "", true);
       $("#sgN").onclick = () => finish(false, guessed, "", true);
     }
-    function finish(ok, guessed, msg, self) {
+    function finish(ok, guessed, msg, self, sayText) {
       schedule(cur.id, ok, guessed);
       Q.results.push({ id: cur.id, ok, guessed, review: cur.review });
       const gain = ok ? (guessed ? 5 : 10) : 2; Q.xp += gain;
       $("#check").hidden = true;
-      const say = sayable(q);
+      const say = sayText || sayable(q);
       // English answers (meaning questions) aren't read aloud
       const canSay = !(q.type === "mc" && (/^\d+$/.test(say) || /^I\b/.test(say) || /\b(the|you|my|is|of|and|thank|please|hi|bye|what|how|where|cheap|sorry|like|it|with)\b/i.test(say)));
       const note = !ok ? "It comes back tomorrow. Get it right on 2 different days to clear it." : guessed ? "Right, but you guessed: it comes back tomorrow to double-check." : "";

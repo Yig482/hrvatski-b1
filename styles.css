@@ -72,3 +72,4 @@ input#inp:focus,textarea:focus{outline:none;border-color:var(--blue)}
 .counts{display:flex;gap:14px;flex-wrap:wrap;font-weight:600;font-size:.9rem}
 hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 [hidden]{display:none!important}
+.fixes{padding-left:18px;margin:6px 0}.fixes li{margin-bottom:6px}.fixes s{color:var(--bad)}
