@@ -10,8 +10,11 @@ Reply ONLY with JSON:
 {"verdict":"correct"|"minor"|"wrong","corrected":"the student's text with all errors fixed, keeping their meaning and words where possible","fixes":[{"wrong":"exact wrong part","right":"fixed part","why":"short reason in simple English, compare to Bulgarian when it helps"}],"tip":"one short encouraging next-step tip in English"}
 "fixes" is empty when the answer is correct. Keep every "why" under 20 words.`;
 
-async function callGateway(token, model, user) {
-  const r = await fetch("https://ai-gateway.vercel.sh/v1/chat/completions", {
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"];
+
+async function callGateway(token, model, user, url = "https://ai-gateway.vercel.sh/v1/chat/completions") {
+  const r = await fetch(url, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -30,7 +33,9 @@ async function callGateway(token, model, user) {
 
 export default async function handler(req, res) {
   if (req.method !== "POST") { res.status(405).json({ error: "POST only" }); return; }
-  const token = process.env.AI_GATEWAY_API_KEY || req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN;
+  // A free Google AI Studio key (no card needed) takes priority when it's set in Vercel's environment variables
+  const gemini = process.env.GEMINI_API_KEY;
+  const token = gemini || process.env.AI_GATEWAY_API_KEY || req.headers["x-vercel-oidc-token"] || process.env.VERCEL_OIDC_TOKEN;
   if (!token) { res.status(500).json({ error: "No AI Gateway credentials on this deployment." }); return; }
   const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
   const answer = String(b.answer || "").slice(0, 1500);
@@ -43,8 +48,8 @@ export default async function handler(req, res) {
     `Student's answer: ${answer}`
   ].filter(Boolean).join("\n");
   let lastErr;
-  for (const m of MODELS) {
-    try { const out = await callGateway(token, m, user); res.status(200).json({ ...out, model: m }); return; }
+  for (const m of gemini ? GEMINI_MODELS : MODELS) {
+    try { const out = await callGateway(token, m, user, gemini ? GEMINI_URL : undefined); res.status(200).json({ ...out, model: m }); return; }
     catch (e) { lastErr = e; if (e.status === 401) break; }
   }
   res.status(502).json({ error: String(lastErr && lastErr.message || lastErr) });
