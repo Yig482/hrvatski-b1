@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ispit · Hrvatski do B1</title>
+<meta name="theme-color" content="#1f2a6b">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<style>
+.sec{font-size:.8rem;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.04em;margin:0}
+.textbox{background:#fbfaf6;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:1.05rem;line-height:1.55;max-height:38vh;overflow:auto}
+.play{background:var(--blue);color:#fff;font-weight:700;padding:12px 18px;margin:6px 0 10px}
+.play:disabled{opacity:.4}
+.timer{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700}
+.res td{padding:6px 4px;border-bottom:1px solid var(--line)}.res{width:100%;border-collapse:collapse}
+.rv li{padding:10px 0;border-bottom:1px solid var(--line);list-style:none}.rv{padding:0;margin:0}
+.yours{color:var(--bad)}.ok{color:var(--good)}
+.chk label{display:flex;gap:8px;align-items:flex-start;margin:6px 0}.chk input{width:20px;height:20px;flex:0 0 20px}
+.bigscore{font-size:2.4rem;font-weight:800;color:var(--blue);margin:.1em 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="lessons.js"></script>
+<script>
+(() => {
+  const examId = new URLSearchParams(location.search).get("e") || "a1-1-7";
+  const s = document.createElement("script");
+  s.src = `exams/${examId}.js`; s.onload = start; s.onerror = () => { document.getElementById("app").innerHTML = "<p>Exam not found.</p>"; };
+  document.body.appendChild(s);
+
+  const CARRY = "hrb1-exam-carry", HIST = "hrb1-exam-history";
+  const $ = (q) => document.querySelector(q), app = $("#app");
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const norm = (t) => String(t).toLowerCase().replace(/[.,!?¿¡»«"„“”'’:;()…–—-]/g, " ").replace(/\s+/g, " ").trim();
+  const noDia = (t) => t.replace(/dž/g, "dz").replace(/[čć]/g, "c").replace(/š/g, "s").replace(/ž/g, "z").replace(/đ/g, "dj");
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+  // speech
+  let hrVoice = null;
+  const lv = () => { const v = speechSynthesis.getVoices(); hrVoice = v.find((x) => /^hr/i.test(x.lang)) || v.find((x) => /^(bs|sr)/i.test(x.lang)) || null; };
+  if ("speechSynthesis" in window) { lv(); speechSynthesis.onvoiceschanged = lv; }
+  const speak = (t) => { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "hr-HR"; if (hrVoice) u.voice = hrVoice; u.rate = 0.85; speechSynthesis.speak(u); };
+
+  // grading: "ok" | "dia" (right, only č/ć/š/ž/đ missing) | "no"
+  function grade(it, ans) {
+    const a = norm(ans); if (!a) return "no";
+    if (it.a) {
+      const acc = it.a.map(norm);
+      if (acc.includes(a)) return "ok";
+      if (acc.map(noDia).includes(noDia(a))) return "dia";
+      return "no";
+    }
+    if (it.keys) {
+      const hit = (strict) => it.keys.every((g) => g.some((k) => strict ? a.includes(norm(k)) : noDia(a).includes(noDia(norm(k)))));
+      return hit(true) ? "ok" : hit(false) ? "dia" : "no";
+    }
+    return "no";
+  }
+  const expected = (it) => it.a ? cap(it.a[0]) : it.keys ? it.keys.map((g) => g[0]).join(" … ") : it.model;
+
+  let E, flat, i, answers, plays, t0, tick;
+  function start() {
+    E = window.EXAM;
+    const carry = load(CARRY, []);
+    const sections = E.sections.slice();
+    if (carry.length) sections.unshift({ id: "ponavljanje", title: "0. Ponavljanje", en: "Your past mistakes", info: "Questions you got wrong in earlier exams. Each needs a correct answer in 2 exams before it leaves this list.", items: carry.map((c) => ({ ...c, carried: true })) });
+    flat = []; sections.forEach((sec) => sec.items.forEach((it, k) => flat.push({ sec, it, k })));
+    intro(sections);
+  }
+
+  function intro(sections) {
+    const hist = load(HIST, []).filter((h) => h.id === E.id);
+    app.innerHTML = `<header class="top"><a class="ghost" href="/">← Levels</a><div class="brand">📝 Ispit</div></header>
+      <section class="card hero"><h2>${esc(E.title)}</h2><p class="muted">${esc(E.intro)}</p>
+      <table class="res">${sections.map((s) => `<tr><td><b>${esc(s.title)}</b> <span class="muted">${esc(s.en)}</span></td><td>${s.items.length}</td></tr>`).join("")}</table>
+      <p class="muted small">${flat.length} questions · about 35–45 min · Croatian letters: use the č ć š ž đ buttons. Missing hooks on letters still count as right, with a note.</p>
+      ${hist.length ? `<p class="muted small">Your past results: ${hist.map((h) => `${h.pct}% (${h.date})`).join(" · ")}</p>` : ""}
+      <button class="primary" id="go">Start the exam</button></section>`;
+    $("#go").onclick = () => { i = 0; answers = []; plays = {}; t0 = Date.now(); question(); };
+  }
+
+  function question() {
+    clearInterval(tick);
+    const { sec, it, k } = flat[i];
+    const first = k === 0;
+    app.innerHTML = `<header class="top"><span class="timer" id="tm"></span><span class="muted">${i + 1} / ${flat.length}</span></header>
+      <div class="qprog"><div class="bar"><div style="width:${(i / flat.length) * 100}%"></div></div></div>
+      <section class="card quiz">
+        <p class="sec">${esc(sec.title)} · ${esc(sec.en)}</p>
+        ${first || it.say || sec.text ? `<p class="muted small">${esc(sec.info)}</p>` : ""}
+        ${sec.text ? `<div class="textbox">${esc(sec.text)}</div>` : ""}
+        ${it.say ? `<button class="play" id="play">▶ Play (${2 - (plays[i] || 0)} left)</button>` : ""}
+        <h2 class="prompt">${esc(it.q)}</h2>
+        ${it.self || it.say ? `<textarea id="inp" rows="${it.self ? 7 : 3}" placeholder="Piši na hrvatskom…" autocapitalize="sentences" spellcheck="false"></textarea>` : `<input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="your answer">`}
+        <div class="keys">${["č", "ć", "š", "ž", "đ"].map((c) => `<button class="key" data-c="${c}">${c}</button>`).join("")}</div>
+        <div class="row" style="margin-top:14px"><button class="secondary" id="skip">I don't know</button><button class="primary" id="next">${i + 1 < flat.length ? "Next →" : "Finish"}</button></div>
+      </section>`;
+    const inp = $("#inp"); inp.value = answers[i]?.ans || ""; inp.focus();
+    const tm = () => { const s = Math.floor((Date.now() - t0) / 1000); $("#tm").textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+    tm(); tick = setInterval(tm, 1000);
+    document.querySelectorAll(".key").forEach((b) => (b.onclick = () => { const p = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? p; inp.value = inp.value.slice(0, p) + b.dataset.c + inp.value.slice(e); inp.focus(); inp.setSelectionRange(p + 1, p + 1); }));
+    if (it.say) { const pb = $("#play"); if ((plays[i] || 0) >= 2) pb.disabled = true;
+      pb.onclick = () => { plays[i] = (plays[i] || 0) + 1; speak(it.say); pb.textContent = `▶ Play (${2 - plays[i]} left)`; if (plays[i] >= 2) pb.disabled = true; inp.focus(); }; }
+    if (!it.self && !it.say) inp.addEventListener("keydown", (e) => { if (e.key === "Enter") $("#next").click(); });
+    const save = (v) => { answers[i] = { ans: v }; };
+    $("#next").onclick = () => { save(inp.value.trim()); i++; i < flat.length ? question() : finish(); };
+    $("#skip").onclick = () => { save(""); i++; i < flat.length ? question() : finish(); };
+  }
+
+  function finish() {
+    clearInterval(tick); speechSynthesis.cancel();
+    const mins = Math.round((Date.now() - t0) / 60000);
+    flat.forEach((f, n) => { f.ans = answers[n]?.ans || ""; f.res = f.it.self ? "self" : grade(f.it, f.ans); });
+    const selfs = flat.filter((f) => f.it.self);
+    if (selfs.length) return selfCheck(selfs, 0, mins);
+    results(mins);
+  }
+
+  function selfCheck(list, n, mins) {
+    const f = list[n], it = f.it;
+    app.innerHTML = `<header class="top"><span class="muted">Self-check ${n + 1} / ${list.length}</span></header>
+      <section class="card"><p class="sec">${esc(f.sec.title)}</p><h2 class="prompt">${esc(it.q)}</h2>
+        <p class="muted small">You wrote:</p><p class="model">${f.ans ? esc(f.ans) : "<i>(nothing)</i>"}</p>
+        <p class="muted small">Example answer:</p><p>${esc(it.model)}</p>
+        <p class="muted small">Tick what your answer did correctly. Be strict: one wrong ending = not ticked.</p>
+        <div class="chk">${it.check.map((c, k) => `<label><input type="checkbox" data-k="${k}"> ${esc(c)}</label>`).join("")}</div>
+        ${f.ans ? `<button class="ghost" id="copy">📋 Copy my text (paste it to Claude for a full correction)</button>` : ""}
+        <button class="primary wide" id="nx">Next</button></section>`;
+    if ($("#copy")) $("#copy").onclick = async () => { try { await navigator.clipboard.writeText(`Correct my Croatian (task: ${it.q}):\n${f.ans}`); $("#copy").textContent = "Copied ✓"; } catch (e) {} };
+    $("#nx").onclick = () => {
+      const ticks = document.querySelectorAll(".chk input:checked").length;
+      f.score = f.ans ? ticks / it.check.length : 0; f.res = f.score >= 0.8 ? "ok" : "no";
+      n + 1 < list.length ? selfCheck(list, n + 1, mins) : results(mins);
+    };
+  }
+
+  function results(mins) {
+    const pts = (f) => f.it.self ? (f.score || 0) : f.res === "ok" ? 1 : f.res === "dia" ? 0.75 : 0;
+    const bySec = []; flat.forEach((f) => { let s = bySec.find((x) => x.sec === f.sec); if (!s) bySec.push(s = { sec: f.sec, got: 0, max: 0 }); s.got += pts(f); s.max += 1; });
+    const got = bySec.reduce((a, s) => a + s.got, 0), max = bySec.reduce((a, s) => a + s.max, 0);
+    const pct = Math.round((got / max) * 100);
+    // carry-over: wrong answers go to the next exam; carried items need 2 correct exams to leave
+    let carry = load(CARRY, []);
+    const keyOf = (it) => it.q + "|" + (it.say || "");
+    flat.forEach((f) => {
+      if (f.it.self) return;
+      const idx = carry.findIndex((c) => keyOf(c) === keyOf(f.it));
+      const right = f.res === "ok" || f.res === "dia";
+      if (!right) { const base = { q: f.it.q, a: f.it.a, keys: f.it.keys, say: f.it.say, need: 2, from: E.id }; if (idx >= 0) carry[idx].need = 2; else carry.push(base); }
+      else if (idx >= 0) { carry[idx].need = (carry[idx].need || 2) - 1; if (carry[idx].need <= 0) carry.splice(idx, 1); }
+    });
+    store(CARRY, carry);
+    const hist = load(HIST, []); hist.push({ id: E.id, pct, date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" }), mins }); store(HIST, hist);
+    const verdict = pct >= 85 ? "Excellent — you're ready for the next units." : pct >= 70 ? "Passed. Review the mistakes below before moving on." : pct >= 55 ? "Close. Go back over the sections under 70%, then retake." : "Not yet. Re-study units 1–7 and retake in a few days.";
+    const wrong = flat.filter((f) => f.res !== "ok");
+    app.innerHTML = `<header class="top"><a class="ghost" href="/">← Levels</a><span class="muted">${mins} min</span></header>
+      <section class="card hero"><p class="sec">${esc(E.title)}</p><p class="bigscore">${pct}%</p><p><b>${verdict}</b></p>
+        <table class="res">${bySec.map((s) => `<tr><td>${esc(s.sec.title)} <span class="muted">${esc(s.sec.en)}</span></td><td><b>${Math.round((s.got / s.max) * 100)}%</b></td></tr>`).join("")}</table>
+        <p class="muted small">${carry.length} question${carry.length === 1 ? "" : "s"} will open your next exam (section 0, "Ponavljanje").</p></section>
+      <section class="card"><h3>Review (${wrong.length})</h3><ul class="rv">${wrong.map((f) => `<li><p class="muted small">${esc(f.sec.title)}</p><p><b>${esc(f.it.q)}</b>${f.it.say ? `<br><span class="muted small">Audio: ${esc(f.it.say)}</span>` : ""}</p>
+        <p class="yours">You: ${f.ans ? esc(f.ans) : "—"}</p><p class="ok">${f.res === "dia" ? "Right, check the letters: " : f.it.self ? "Example: " : "Correct: "}${esc(expected(f.it))}${f.it.a && f.it.a.length > 1 ? ` <span class="muted small">(also: ${f.it.a.slice(1).map(cap).map(esc).join(" · ")})</span>` : ""}</p></li>`).join("")}</ul></section>
+      <div class="row"><button class="secondary" id="again">Retake</button><a class="primary" style="text-align:center;padding:13px;border-radius:12px;text-decoration:none" href="/">Back to levels</a></div>`;
+    $("#again").onclick = () => location.reload();
+    window.scrollTo(0, 0);
+  }
+})();
+</script>
+</body>
+</html>
