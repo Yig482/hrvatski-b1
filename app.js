@@ -136,6 +136,7 @@
       </section>
       ${section("A1")}${section("A2")}${section("B1")}
       <a class="secondary" style="display:block;text-align:center;padding:12px;border-radius:12px;text-decoration:none;margin-top:16px" href="/exam.html?e=a1-1-7">📝 Exam: A1 units 1–7</a>
+      <a class="secondary" style="display:block;text-align:center;padding:12px;border-radius:12px;text-decoration:none;margin-top:8px" href="/exam.html?e=future">📝 Exam: future tense (ću)</a>
       <nav class="foot"><button class="ghost" data-go="mistakes">📒 Mistakes & guesses (${shaky})</button><button class="ghost" data-go="backup">💾 Backup</button></nav>`;
   }
 
